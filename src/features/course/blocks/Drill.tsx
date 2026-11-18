@@ -13,6 +13,7 @@ export interface DrillItemState {
   verdict: 'ok' | 'near' | 'bad' | null
   hint: 0 | 1 | 2 | 3
   carded?: boolean
+  misses?: string[]
 }
 
 export type DrillState = { items?: Record<string, DrillItemState> }
@@ -54,13 +55,14 @@ export function Drill({ block, state, onChange, onMiss }: DrillProps) {
       inputs.current[block.items[index + 1]?.id ?? '']?.focus()
       return
     }
+    const misses = [...(current.misses ?? []), value.trim()]
     if (verdict.kind === 'near') {
-      commit(item, { ...current, value, verdict: 'near' })
+      commit(item, { ...current, value, verdict: 'near', misses })
       return
     }
     const tries = current.tries + 1
     const miss = tries >= 2 && current.hint === 0 && !current.carded
-    commit(item, { ...current, value, tries, verdict: 'bad', carded: current.carded || miss })
+    commit(item, { ...current, value, tries, verdict: 'bad', carded: current.carded || miss, misses })
     if (miss) onMiss(item, value.trim())
   }
 

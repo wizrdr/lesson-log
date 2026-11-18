@@ -124,6 +124,22 @@ describe('CourseItemPage', () => {
     expect(within(itemRow('i2')).getByText(/Правильно: Szukam klucza/)).toBeInTheDocument()
   })
 
+  it('keeps every wrong and near attempt for later review', async () => {
+    renderAt()
+    await screen.findByTestId('drill-dopelniacz')
+    answer('i2', 'Szukam klucz')
+    answer('i2', 'Szukam klucza ')
+    expect(saveProgress).toHaveBeenLastCalledWith('item-3', 'dopelniacz', {
+      items: { i2: expect.objectContaining({ verdict: 'ok', misses: ['Szukam klucz'] }) },
+    })
+    answer('i3', 'Ucze sie polskiego')
+    answer('i3', 'Uczę się polskim')
+    answer('i3', 'Uczę się polskiego')
+    expect(saveProgress).toHaveBeenLastCalledWith('item-3', 'dopelniacz', {
+      items: expect.objectContaining({ i3: expect.objectContaining({ verdict: 'ok', misses: ['Ucze sie polskiego', 'Uczę się polskim'] }) }),
+    })
+  })
+
   it('does not create a card when the learner used a hint', async () => {
     renderAt()
     await screen.findByTestId('drill-dopelniacz')
