@@ -248,8 +248,8 @@ describe('deckStats', () => {
 
   it('sums per-language quotas in "all" mode', async () => {
     // order: reviews due, total, new due per language (pl, en, none), then introduced today per language
-    state().results.push({ count: 1 }, { count: 90 }, { count: 30 }, { count: 4 }, { count: 1 }, { count: 0 }, { count: 18 }, { count: 0 })
-    await expect(deckStats(now)).resolves.toEqual({ due: 1 + 20 + 2 + 1, new: 23, total: 90 })
+    state().results.push({ count: 1 }, { count: 90 }, { count: 30 }, { count: 4 }, { count: 1 }, { count: 0 }, { count: NEW_PER_DAY - 2 }, { count: 0 })
+    await expect(deckStats(now)).resolves.toEqual({ due: 1 + NEW_PER_DAY + 2 + 1, new: NEW_PER_DAY + 2 + 1, total: 90 })
   })
 
   it('throws countCards when any query fails', async () => {

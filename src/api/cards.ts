@@ -35,7 +35,7 @@ interface DueRow extends CardRow {
   entry: Omit<DueCardEntry, 'lesson'> & { deleted_at: string | null; lesson: DueCardEntry['lesson'] | DueCardEntry['lesson'][] }
 }
 
-export const NEW_PER_DAY = 20
+export const NEW_PER_DAY = 10
 
 export type DeckLang = TutorLanguage | 'all'
 type Bucket = TutorLanguage | null
