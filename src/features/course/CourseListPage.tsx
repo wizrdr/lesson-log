@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { listCourseItems, listWeekBodies, loadAllProgress, type Block, type CourseListItem } from '@/api/course'
 import { Page } from '@/app/Page'
-import { useErrorText, useT, type TextKey } from '@/i18n'
+import { formatLessonDate } from '@/features/lessons/format'
+import { useErrorText, useLocale, useT, type TextKey } from '@/i18n'
 import { CheckIcon, ChevronRightIcon, cn, HairlineList, IndexCard } from '@/ui'
 import { buildPlan, isMarkedDone, type AllProgress, type WeekPlan, type WeekStatus } from './plan'
 import { useProgressVersion } from './progressBus'
+import { runsOf } from './runs'
 import { RichInline } from './Rich'
 
 export interface CourseListPageProps {
@@ -21,6 +23,7 @@ interface Loaded {
 
 export function CourseListPage({ embedded = false, selectedSlug }: CourseListPageProps) {
   const t = useT()
+  const { lang } = useLocale()
   const errorText = useErrorText()
   const version = useProgressVersion()
   const [data, setData] = useState<Loaded | null>(null)
@@ -40,10 +43,16 @@ export function CourseListPage({ embedded = false, selectedSlug }: CourseListPag
   const items = data?.items ?? null
   const groups: { label: TextKey; list: CourseListItem[] }[] = items
     ? [
+        { label: 'course.drills', list: items.filter((i) => i.kind === 'drill') },
         { label: 'course.lessons', list: items.filter((i) => i.kind === 'lesson') },
         { label: 'course.reference', list: items.filter((i) => i.kind === 'reference') },
       ]
     : []
+
+  function lastRun(progress: Parameters<typeof runsOf>[0]): string | null {
+    const run = runsOf(progress).at(-1)
+    return run ? t('course.lastRun', { date: formatLessonDate(run.at, lang), n: run.clean, total: run.total }) : null
+  }
 
   return (
     <Page title={t('course.title')} width={embedded ? 'list' : 'page'}>
@@ -74,6 +83,7 @@ export function CourseListPage({ embedded = false, selectedSlug }: CourseListPag
                   item={item}
                   selected={item.slug === selectedSlug}
                   lead={item.kind === 'lesson' ? <StatusMark status={isMarkedDone(data?.progress[item.id]) ? 'done' : 'upcoming'} /> : null}
+                  meta={item.kind === 'drill' ? lastRun(data?.progress[item.id]) : null}
                 />
               ))}
             </Section>

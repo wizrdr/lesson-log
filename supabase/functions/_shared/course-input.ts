@@ -1,6 +1,6 @@
 import { type CardInput, parseCardsBody } from './cards-input.ts'
 
-export const ITEM_KINDS = ['lesson', 'reference', 'week'] as const
+export const ITEM_KINDS = ['lesson', 'reference', 'week', 'drill'] as const
 export const CALLOUT_TONES = ['note', 'warn', 'task'] as const
 export const MAX_ITEMS = 50
 

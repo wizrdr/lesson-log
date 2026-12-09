@@ -13,6 +13,7 @@ import { Callout, Dialog, Heading, Table, Text } from './blocks/Simple'
 import { missCard } from './missCard'
 import { DONE_MARKER } from './plan'
 import { notifyProgressSaved } from './progressBus'
+import { interactiveBlockIds, runScore, runsOf, RUNS_MARKER } from './runs'
 
 // Progress row that marks the lesson's cards as imported, so reopening does not re-import.
 export const CARDS_MARKER = '_cards'
@@ -90,6 +91,15 @@ export function CourseItemPage({ embedded = false, action, centered = false }: C
     [onMiss],
   )
 
+  const restart = useCallback(() => {
+    if (!item) return
+    const score = runScore(item.body, progressRef.current)
+    if (!score.touched) return
+    const runs = [...runsOf(progressRef.current), { at: new Date().toISOString(), clean: score.clean, total: score.total }]
+    update(RUNS_MARKER, { runs })
+    for (const id of interactiveBlockIds(item.body)) update(id, {})
+  }, [item, update])
+
   if (loadError !== null) return <p className="px-6 pt-6 text-[13px] leading-5 text-pen-red">{errorText(loadError)}</p>
   if (!item) return <div className="h-24" aria-busy />
 
@@ -119,9 +129,10 @@ export function CourseItemPage({ embedded = false, action, centered = false }: C
             case 'checklist': return <Checklist key={block.id} block={block} state={state} onChange={onChange} />
           }
         })}
-        {item.kind !== 'reference' && (
+        {(item.kind === 'lesson' || item.kind === 'week') && (
           <DoneBar kind={item.kind} state={progress[DONE_MARKER]} onChange={(s) => update(DONE_MARKER, s)} />
         )}
+        {item.kind === 'drill' && <RunsBar body={item.body} progress={progress} onRestart={restart} />}
       </div>
       {(notice !== null || saveError !== null) && (
         <div className="paper hairline-t sticky bottom-0 px-6 py-3" role="status">
@@ -157,6 +168,37 @@ function DoneBar({ kind, state, onChange }: { kind: 'lesson' | 'week'; state: Bl
         <Button variant="secondary" onClick={() => onChange({ done: true, at: new Date().toISOString() })}>
           {t(kind === 'lesson' ? 'course.lessonDone' : 'course.weekDone')}
         </Button>
+      )}
+    </div>
+  )
+}
+
+function RunsBar({ body, progress, onRestart }: { body: CourseItem['body']; progress: ProgressMap; onRestart: () => void }) {
+  const t = useT()
+  const { lang } = useLocale()
+  const score = runScore(body, progress)
+  const runs = runsOf(progress).slice(-5).reverse()
+  return (
+    <div className="hairline-t mx-6 mt-8 pt-5" data-testid="runs-bar">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="text-[15px] font-semibold tabular-nums" data-testid="run-score">
+          {t('course.runScore', { n: score.clean, total: score.total })}
+        </span>
+        <Button variant="secondary" disabled={!score.touched} onClick={onRestart}>
+          {t('course.restart')}
+        </Button>
+      </div>
+      {runs.length > 0 && (
+        <div className="pt-4">
+          <p className="m-0 text-[11px] leading-5 font-semibold uppercase tracking-[0.08em] text-faint">{t('course.runs')}</p>
+          <ul className="m-0 list-none p-0">
+            {runs.map((r) => (
+              <li key={r.at} className="pt-1 text-[13px] leading-5 tabular-nums text-muted">
+                {t('course.lastRun', { date: formatLessonDate(r.at, lang), n: r.clean, total: r.total })}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   )

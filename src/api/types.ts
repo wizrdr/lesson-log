@@ -65,7 +65,7 @@ export interface ApiKey {
   revoked_at: string | null
 }
 
-export type CourseItemKind = 'lesson' | 'reference' | 'week'
+export type CourseItemKind = 'lesson' | 'reference' | 'week' | 'drill'
 
 export interface CourseItemRow {
   id: string
