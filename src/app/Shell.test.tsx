@@ -4,7 +4,7 @@ import { setLang } from '@/i18n'
 import { mockMatchMedia, type MatchMediaMock } from '@/test/matchMedia'
 import { Shell } from './Shell'
 
-const TABS = ['Уроки', 'Журнал', 'Повторение', 'Перед уроком']
+const TABS = ['Уроки', 'Тренировки', 'Журнал', 'Повторение', 'Перед уроком']
 
 function renderShell(width: number) {
   const mm = mockMatchMedia(width)

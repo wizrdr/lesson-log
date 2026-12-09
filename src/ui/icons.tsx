@@ -177,3 +177,11 @@ export function LevelIcon(props: IconProps) {
     </Icon>
   )
 }
+
+export function DrillIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6.5 7.5v9M3.5 10v4M17.5 7.5v9M20.5 10v4M6.5 12h11" />
+    </Icon>
+  )
+}

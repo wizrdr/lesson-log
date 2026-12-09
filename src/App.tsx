@@ -26,6 +26,8 @@ export default function App() {
           <Route path="/before-lesson" element={<BeforeLessonPage />} />
           <Route path="/course" element={<CourseLayout />} />
           <Route path="/course/:slug" element={<CourseLayout />} />
+          <Route path="/drills" element={<CourseLayout section="drills" />} />
+          <Route path="/drills/:slug" element={<CourseLayout section="drills" />} />
           <Route path="/level" element={<LevelPage />} />
         </Route>
       </Routes>

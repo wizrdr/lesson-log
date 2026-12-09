@@ -12,6 +12,7 @@ import { Checklist, Quiz, Recall } from './blocks/Interactive'
 import { Callout, Dialog, Heading, Table, Text } from './blocks/Simple'
 import { missCard } from './missCard'
 import { DONE_MARKER } from './plan'
+import type { CourseSection } from './CourseLayout'
 import { notifyProgressSaved } from './progressBus'
 import { interactiveBlockIds, runScore, runsOf, RUNS_MARKER } from './runs'
 
@@ -22,9 +23,10 @@ export interface CourseItemPageProps {
   embedded?: boolean
   action?: ReactNode
   centered?: boolean
+  section?: CourseSection
 }
 
-export function CourseItemPage({ embedded = false, action, centered = false }: CourseItemPageProps) {
+export function CourseItemPage({ embedded = false, action, centered = false, section = 'course' }: CourseItemPageProps) {
   const { slug = '' } = useParams()
   const t = useT()
   const errorText = useErrorText()
@@ -109,7 +111,7 @@ export function CourseItemPage({ embedded = false, action, centered = false }: C
       subtitle={item.subtitle ?? undefined}
       width={embedded || centered ? 'list' : 'lesson'}
       className={centered ? 'mx-auto max-w-[860px]' : undefined}
-      back={embedded ? undefined : { to: '/course', label: t('course.title') }}
+      back={embedded ? undefined : section === 'drills' ? { to: '/drills', label: t('course.drills') } : { to: '/course', label: t('course.title') }}
       action={action}
     >
       <div className={cn('pb-10', !centered && 'max-w-[720px]')} data-testid="course-item">

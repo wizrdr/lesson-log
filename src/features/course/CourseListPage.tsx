@@ -6,6 +6,7 @@ import { formatLessonDate } from '@/features/lessons/format'
 import { useErrorText, useLocale, useT, type TextKey } from '@/i18n'
 import { CheckIcon, ChevronRightIcon, cn, HairlineList, IndexCard } from '@/ui'
 import { buildPlan, isMarkedDone, type AllProgress, type WeekPlan, type WeekStatus } from './plan'
+import type { CourseSection } from './CourseLayout'
 import { useProgressVersion } from './progressBus'
 import { runsOf } from './runs'
 import { RichInline } from './Rich'
@@ -13,6 +14,7 @@ import { RichInline } from './Rich'
 export interface CourseListPageProps {
   embedded?: boolean
   selectedSlug?: string
+  section?: CourseSection
 }
 
 interface Loaded {
@@ -21,7 +23,9 @@ interface Loaded {
   progress: AllProgress
 }
 
-export function CourseListPage({ embedded = false, selectedSlug }: CourseListPageProps) {
+export function CourseListPage({ embedded = false, selectedSlug, section = 'course' }: CourseListPageProps) {
+  const drills = section === 'drills'
+  const base = drills ? '/drills' : '/course'
   const t = useT()
   const { lang } = useLocale()
   const errorText = useErrorText()
@@ -41,13 +45,15 @@ export function CourseListPage({ embedded = false, selectedSlug }: CourseListPag
 
   const plan = useMemo(() => (data ? buildPlan(data.items, data.bodies, data.progress) : null), [data])
   const items = data?.items ?? null
-  const groups: { label: TextKey; list: CourseListItem[] }[] = items
-    ? [
-        { label: 'course.drills', list: items.filter((i) => i.kind === 'drill') },
-        { label: 'course.lessons', list: items.filter((i) => i.kind === 'lesson') },
-        { label: 'course.reference', list: items.filter((i) => i.kind === 'reference') },
-      ]
-    : []
+  const groups: { label: TextKey; list: CourseListItem[] }[] = !items
+    ? []
+    : drills
+      ? [{ label: 'course.drills', list: items.filter((i) => i.kind === 'drill') }]
+      : [
+          { label: 'course.lessons', list: items.filter((i) => i.kind === 'lesson') },
+          { label: 'course.reference', list: items.filter((i) => i.kind === 'reference') },
+        ]
+  const empty = items !== null && groups.every((g) => g.list.length === 0) && (drills || items.length === 0)
 
   function lastRun(progress: Parameters<typeof runsOf>[0]): string | null {
     const run = runsOf(progress).at(-1)
@@ -55,12 +61,12 @@ export function CourseListPage({ embedded = false, selectedSlug }: CourseListPag
   }
 
   return (
-    <Page title={t('course.title')} width={embedded ? 'list' : 'page'}>
+    <Page title={t(drills ? 'course.drills' : 'course.title')} width={embedded ? 'list' : 'page'}>
       {error !== null && <p className="px-6 pt-6 text-[13px] leading-5 text-pen-red">{errorText(error)}</p>}
       {items === null && error === null && <div className="h-24" aria-busy />}
-      {items !== null && items.length === 0 && <p className="px-6 pt-6 font-serif leading-6 italic text-muted">{t('course.empty')}</p>}
-      {plan?.focus && <NowCard week={plan.focus} after={plan.after} />}
-      {plan && plan.weeks.length > 0 && (
+      {empty && <p className="px-6 pt-6 font-serif leading-6 italic text-muted">{t(drills ? 'course.drillsEmpty' : 'course.empty')}</p>}
+      {!drills && plan?.focus && <NowCard week={plan.focus} after={plan.after} />}
+      {!drills && plan && plan.weeks.length > 0 && (
         <Section label="course.plan">
           {plan.weeks.map((w) => (
             <Row
@@ -83,6 +89,7 @@ export function CourseListPage({ embedded = false, selectedSlug }: CourseListPag
                   item={item}
                   selected={item.slug === selectedSlug}
                   lead={item.kind === 'lesson' ? <StatusMark status={isMarkedDone(data?.progress[item.id]) ? 'done' : 'upcoming'} /> : null}
+                  base={base}
                   meta={item.kind === 'drill' ? lastRun(data?.progress[item.id]) : null}
                 />
               ))}
@@ -187,11 +194,11 @@ function Section({ label, children }: { label: TextKey; children: ReactNode }) {
   )
 }
 
-function Row({ item, selected, lead, meta = null }: { item: CourseListItem; selected: boolean; lead: ReactNode; meta?: string | null }) {
+function Row({ item, selected, lead, meta = null, base = '/course' }: { item: CourseListItem; selected: boolean; lead: ReactNode; meta?: string | null; base?: string }) {
   return (
     <li>
       <Link
-        to={`/course/${item.slug}`}
+        to={`${base}/${item.slug}`}
         aria-current={selected ? 'page' : undefined}
         className={cn(
           'flex min-h-14 items-center gap-3 px-6 py-2 transition-colors duration-fast hover:bg-surface-raised focus-ring-inset',

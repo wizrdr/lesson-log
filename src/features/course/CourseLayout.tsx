@@ -7,7 +7,9 @@ import { cn, IconButton, PanelLeftIcon } from '@/ui'
 import { CourseItemPage } from './CourseItemPage'
 import { CourseListPage } from './CourseListPage'
 
-export function CourseLayout() {
+export type CourseSection = 'course' | 'drills'
+
+export function CourseLayout({ section = 'course' }: { section?: CourseSection }) {
   const { slug } = useParams()
   const desktop = useMediaQuery(MQ_DESKTOP)
   const tablet = useMediaQuery(MQ_TABLET)
@@ -20,14 +22,14 @@ export function CourseLayout() {
       {showList && (
         <aside data-testid="course-list" className={cn('flex flex-col', desktop ? 'w-[340px] shrink-0 overflow-y-auto border-r border-border' : 'flex-1')}>
           <div className="paper flex flex-1 flex-col">
-            <CourseListPage embedded={desktop} selectedSlug={slug} />
+            <CourseListPage embedded={desktop} selectedSlug={slug} section={section} />
           </div>
         </aside>
       )}
       {showItem && (
         <section data-testid="course-panel" className={cn('flex min-w-0 flex-1 flex-col', desktop && 'overflow-y-auto')}>
           <div className={cn('paper flex flex-1 flex-col', desktop && 'px-8')}>
-            {slug ? <CourseItemPage key={slug} embedded={desktop && !focus} centered={focus} action={tablet ? <FocusToggle on={focus} /> : undefined} /> : <Placeholder />}
+            {slug ? <CourseItemPage key={slug} embedded={desktop && !focus} centered={focus} section={section} action={tablet ? <FocusToggle on={focus} /> : undefined} /> : <Placeholder section={section} />}
           </div>
         </section>
       )}
@@ -44,7 +46,7 @@ function FocusToggle({ on }: { on: boolean }) {
   )
 }
 
-function Placeholder() {
+function Placeholder({ section }: { section: CourseSection }) {
   const t = useT()
-  return <p className="flex min-h-11 items-center pt-6 font-serif text-lg leading-6 italic text-muted">{t('course.pickOne')}</p>
+  return <p className="flex min-h-11 items-center pt-6 font-serif text-lg leading-6 italic text-muted">{t(section === 'drills' ? 'course.pickDrill' : 'course.pickOne')}</p>
 }

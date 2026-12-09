@@ -71,3 +71,21 @@ it('marks closed weeks and finished lessons', async () => {
   expect(status('l3')).toBe('done')
   expect(status('l4')).toBe('upcoming')
 })
+
+it('lists only drills on the drills page, with the last run and drill links', async () => {
+  listCourseItems.mockResolvedValue([item('w1', 'week', '2026-09-28'), item('l4', 'lesson'), item('d1', 'drill')])
+  loadAllProgress.mockResolvedValue({ d1: { _runs: { runs: [{ at: '2026-09-28T18:00:00', clean: 12, total: 20 }] } } })
+  render(<MemoryRouter><CourseListPage section="drills" /></MemoryRouter>)
+  const link = await screen.findByRole('link', { name: /T d1/ })
+  expect(link).toHaveAttribute('href', '/drills/d1')
+  expect(link).toHaveTextContent('12 из 20')
+  expect(screen.queryByText('T l4')).toBeNull()
+  expect(screen.queryByTestId('course-now')).toBeNull()
+})
+
+it('keeps drills off the course page', async () => {
+  listCourseItems.mockResolvedValue([item('l4', 'lesson'), item('d1', 'drill')])
+  render(<MemoryRouter><CourseListPage /></MemoryRouter>)
+  await screen.findByText('T l4')
+  expect(screen.queryByText('T d1')).toBeNull()
+})

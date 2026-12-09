@@ -2,13 +2,17 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useLocale, useT, type TextKey } from '@/i18n'
 import { useCourseFocus } from '@/lib/focusMode'
 import { useMediaQuery } from '@/lib/useMediaQuery'
-import { cn, BeforeLessonIcon, CourseIcon, GlobeIcon, JournalIcon, LessonsIcon, LevelIcon, ReviewIcon, type IconProps } from '@/ui'
+import { cn, BeforeLessonIcon, CourseIcon, DrillIcon, GlobeIcon, JournalIcon, LessonsIcon, LevelIcon, ReviewIcon, type IconProps } from '@/ui'
 import type { ComponentType } from 'react'
 import { MQ_LAPTOP, MQ_TABLET } from './breakpoints'
+
+// Sections with nested item routes stay active on their children.
+const SECTIONS = new Set(['/course', '/drills'])
 
 const tabs: { to: string; label: TextKey; Icon: ComponentType<IconProps> }[] = [
   { to: '/', label: 'tabs.lessons', Icon: LessonsIcon },
   { to: '/course', label: 'tabs.course', Icon: CourseIcon },
+  { to: '/drills', label: 'tabs.drills', Icon: DrillIcon },
   { to: '/journal', label: 'tabs.journal', Icon: JournalIcon },
   { to: '/review', label: 'tabs.review', Icon: ReviewIcon },
   { to: '/before-lesson', label: 'tabs.beforeLesson', Icon: BeforeLessonIcon },
@@ -19,7 +23,8 @@ export function Shell() {
   const tablet = useMediaQuery(MQ_TABLET)
   const labels = useMediaQuery(MQ_LAPTOP)
   const focus = useCourseFocus()
-  const inCourse = useLocation().pathname.startsWith('/course/')
+  const path = useLocation().pathname
+  const inCourse = path.startsWith('/course/') || path.startsWith('/drills/')
   return (
     <div className={cn('flex h-dvh bg-bg pt-[env(safe-area-inset-top)] text-text', tablet ? 'flex-row' : 'flex-col')}>
       {tablet && !(focus && inCourse) && <SideNav labels={labels} />}
@@ -50,7 +55,7 @@ function SideNav({ labels }: { labels: boolean }) {
           <li key={to}>
             <NavLink
               to={to}
-              end={to !== '/course'}
+              end={!SECTIONS.has(to)}
               aria-label={t(label)}
               title={labels ? undefined : t(label)}
               className={({ isActive }) =>
@@ -91,13 +96,13 @@ function TabBar() {
   return (
     <nav
       data-testid="tab-bar"
-      className="grid grid-cols-6 border-t border-border bg-bg px-2 pt-2.5 pb-[max(env(safe-area-inset-bottom),10px)]"
+      className="grid grid-cols-7 border-t border-border bg-bg px-2 pt-2.5 pb-[max(env(safe-area-inset-bottom),10px)]"
     >
       {tabs.map(({ to, label, Icon }) => (
         <NavLink
           key={to}
           to={to}
-          end={to !== '/course'}
+          end={!SECTIONS.has(to)}
           className={({ isActive }) =>
             cn(
               'flex h-11 flex-col items-center justify-center gap-1 text-[11px] focus-ring-inset',
